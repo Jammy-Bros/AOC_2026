@@ -1,37 +1,38 @@
 import os
-import copy
-import itertools
-
+import time
 
 part1 = False
 
+start = time.perf_counter()
 
 file = r"Input_Files\Day_5.txt"
-
-numbs = []
 
 
 cwd = os.getcwd()
 path = os.path.join(cwd,file)
 
 def rule_distributer(i,current_number):
-    
     try:
         i = int(i)
-        current_number = int_rule(i,current_number)
+        new_num = int_rule(i,current_number)
     except:
         if i[0] == "o":
-            current_number = oct_rule(current_number)
+            new_num = oct_rule(current_number)
 
         elif i[0] == "*":
-            current_number = mult_rule(i,current_number)
+            new_num = mult_rule(i,current_number)
         elif "-" in i:
-            current_number = instance_rule(i,current_number)
+            new_num = instance_rule(i,current_number)
         elif i[0] == "/":
-            current_number = div_rule(i,current_number)
+            new_num = div_rule(i,current_number)
             
         elif i == "bksp":
-            current_number = bksp(current_number)
+            new_num = bksp(current_number)
+
+    if len(str(new_num))>4:
+        current_number = int(str(new_num)[1:])
+    else:
+        current_number = new_num
     return current_number
 
 
@@ -82,16 +83,29 @@ with open(path,"r") as f:
 
 grid = [i.strip("[]") for i in grid[0]]
 
-all_orders = list(itertools.product(grid,repeat=3))
+
+memo = {}
+
+def reach(number, remaining):
+    if remaining == 0:
+        return {number}
+
+    key = (number, remaining)
+    if key in memo:
+        return memo[key] #
+
+    results = set()
+    for button in grid:
+        new_number = rule_distributer(button, number)
+        results.update(reach(new_number, remaining-1))
+
+    memo[key] = results
+    return results
+
+numbs = reach(0,6)
 
 
 
-
-for items in all_orders:
-    current_number = 0
-
-    for instruction in items:
-        current_number = rule_distributer(instruction,current_number)
-    
-    if current_number not in numbs:
-        numbs.append(current_number)
+end = time.perf_counter()
+print(sum(numbs))
+print(end-start)
