@@ -28,11 +28,11 @@ def rule_distributer(i,current_number):
             
         elif i == "bksp":
             new_num = bksp(current_number)
+    if part1 == False:
+        if len(str(new_num))<=4:
+            current_number = new_num
 
-    if len(str(new_num))>4:
-        current_number = int(str(new_num)[1:])
-    else:
-        current_number = new_num
+
     return current_number
 
 
@@ -102,7 +102,7 @@ def reach(number, remaining):
     memo[key] = results
     return results
 
-numbs = reach(0,6)
+numbs = reach(0,13)
 
 
 
